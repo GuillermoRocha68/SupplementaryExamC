@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Supplementary Exam C</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bright-blue: #007BFF;
+            --neon-blue: #00E5FF;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        h1, h2, h3, .futuristic-text {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Mandatory Bright Blue Outlines */
+        .bright-blue-outline {
+            border: 2px solid var(--bright-blue);
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+        .bright-blue-outline:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-blue);
+            border-color: var(--neon-blue);
+        }
+        /* Buttons */
+        .btn-modern {
+            background: linear-gradient(135deg, #0056b3, #007BFF);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+        }
+        .btn-modern:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+        }
+        .btn-modern:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        /* Date input icon styling */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            color: var(--bright-blue);
+            opacity: 1;
+            display: block;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        /* Print specific styles for PDF */
+        @media print {
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+            body { background: white; }
+            #app-container { box-shadow: none; max-width: 100%; width: 100%; }
+            .section-container { display: block !important; page-break-inside: avoid; margin-bottom: 2rem;}
+        }
+        /* Custom progress bar */
+        .progress-bar-fill {
+            transition: width 0.4s ease-in-out;
+        }
+        /* Scrambled word styles */
+        .scrambled-word {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            cursor: pointer;
+            user-select: none;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .scrambled-word:hover { background-color: #bae6fd; }
+        .scrambled-word.used { visibility: hidden; }
+        
+        .drop-zone {
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div id="app-container" class="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden print:shadow-none">
+    
+    <!-- Header -->
+    <header class="bg-gray-900 text-white p-6 md:p-8 text-center relative">
+        <h1 class="text-2xl md:text-4xl font-bold tracking-wider mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
+            Mr. Rocha’s English Class
+        </h1>
+        <h2 class="text-xl md:text-2xl text-blue-200">Supplementary Exam C</h2>
+        
+        <div class="mt-8 flex flex-col md:flex-row justify-center items-center gap-6">
+            <div class="flex flex-col text-left">
+                <label for="studentName" class="text-sm text-gray-300 mb-1">Student Name:</label>
+                <input type="text" id="studentName" placeholder="Enter your full name" class="bright-blue-outline text-gray-900 px-4 py-2 w-64 text-lg">
+            </div>
+            <div class="flex flex-col text-left relative">
+                <label for="examDate" class="text-sm text-gray-300 mb-1">Date:</label>
+                <div class="relative">
+                    <i class="fa-solid fa-calendar-alt absolute left-3 top-3 text-blue-600 text-lg pointer-events-none"></i>
+                    <input type="date" id="examDate" class="bright-blue-outline text-gray-900 pl-10 pr-4 py-2 w-64 text-lg cursor-pointer">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-gray-200 h-2 no-print">
+        <div id="progress-bar" class="bg-blue-600 h-2 progress-bar-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="main-content" class="p-6 md:p-10">
+        
+        <!-- Activity 1: Reading -->
+        <section id="section-1" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 1: Reading Comprehension</h3>
+            <p class="mb-4 text-gray-600 italic">Read the following text about world mysteries and answer the questions. (A2 Level)</p>
+            
+            <div class="bg-blue-50 p-6 rounded-lg mb-8 text-justify leading-relaxed text-gray-800 bright-blue-outline">
+                <h4 class="font-bold text-lg mb-2 text-center">Unsolved Mysteries of Our World</h4>
+                <p class="mb-3">Our world is a very big place, and it is full of amazing secrets. Today, many things are easy to understand because of science. We know why it rains, and we know how plants grow. However, there are still some famous mysteries that nobody can explain completely. People all over the world love to talk about these strange things.</p>
+                
+                <p class="mb-3">One of the most famous mysteries is the Nazca Lines in Peru. If you stand on the ground in the Nazca Desert, you only see rocks and sand. But if you fly in an airplane high in the sky, you can see massive pictures drawn on the ground. There are shapes of animals, like a monkey, a spider, and a bird. These lines are very old. They were made thousands of years ago. How did ancient people make these perfect pictures without airplanes? Nobody knows for sure. Some people think they used simple tools and math. Others believe something more unusual happened, but there is no clear evidence.</p>
+                
+                <p class="mb-3">Another popular mystery is Bigfoot. Bigfoot is a very large creature that looks like a mix between a human and a gorilla. People say he lives in the deep forests of North America. Many people have told stories about seeing Bigfoot. They say he is covered in dark hair and has huge feet. Sometimes, people find large footprints in the mud and take photos of them. However, scientists have never caught a Bigfoot. They have not found a body or clear video evidence. Because of this, most scientists think Bigfoot is just a story or a mistake. They think people are just seeing bears in the dark. But every year, hunters and hikers keep looking for him because they want to prove he is real.</p>
+                
+                <p class="mb-3">We also have mysteries in the ocean. The Bermuda Triangle is a famous area in the Atlantic Ocean. It is located between Florida, Bermuda, and Puerto Rico. For many years, people have said that ships and airplanes disappear in this area. Sometimes, a ship enters the triangle and is never seen again. People tell stories about compasses breaking and strange weather happening suddenly. In the past, people blamed sea monsters or aliens. Today, scientists say the Bermuda Triangle is not actually a mystery. They explain that the ocean is dangerous everywhere. Bad storms, strong water currents, and human mistakes cause these accidents. The number of ships lost there is normal for a busy ocean area.</p>
+                
+                <p class="mb-3">Finally, there is the mystery of the Loch Ness Monster in Scotland. Loch Ness is a very deep, dark lake. For almost a hundred years, people have said a large animal lives in the water. They call her "Nessie." Some people say she looks like a dinosaur with a long neck. A few blurry photos exist, but scientists say they are fake or just pieces of wood. Still, tourists travel to Scotland every year hoping to see Nessie.</p>
+                
+                <p>These mysteries are very interesting. Even if science explains them one day, people will always enjoy a good story about the unknown. Mysteries make our world exciting and keep us wondering about what is hidden in the dark.</p>
+            </div>
+
+            <div id="reading-questions" class="space-y-6"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(1)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-1">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 1
+                </button>
+            </div>
+            <div id="feedback-1" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Activity 2: Writing -->
+        <section id="section-2" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 2: Writing (Scrambled Sentences)</h3>
+            <p class="mb-4 text-gray-600 italic">Click the words to put them in the correct order to form compound and complex sentences about mysteries. Click a word in the answer box to remove it. You can listen to the correct sentence.</p>
+            
+            <div id="writing-questions" class="space-y-8"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(2)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-2">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 2
+                </button>
+            </div>
+            <div id="feedback-2" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Activity 3: Grammar -->
+        <section id="section-3" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 3: Grammar (Tense Selection)</h3>
+            <p class="mb-4 text-gray-600 italic">Select the correct verb tense (past, present, or future) to complete the sentences. Pay attention to the time expressions.</p>
+            
+            <div id="grammar-questions" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(3)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-3">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 3
+                </button>
+            </div>
+            <div id="feedback-3" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Activity 4: Verbs -->
+        <section id="section-4" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 4: Verbs (Past Tense)</h3>
+            <p class="mb-4 text-gray-600 italic">Change the verb in parentheses from present tense to past tense. Type your answer in the box. (B1 Level)</p>
+            
+            <div id="verbs-questions" class="space-y-4"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(4)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-4">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 4
+                </button>
+            </div>
+            <div id="feedback-4" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Activity 5: Vocabulary -->
+        <section id="section-5" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 5: Vocabulary (Tier 2 Words)</h3>
+            <p class="mb-4 text-gray-600 italic">Match the Tier 2 vocabulary words (Grade 8) with their correct definitions using the dropdown menus.</p>
+            
+            <div id="vocab-questions" class="space-y-4"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(5)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-5">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 5
+                </button>
+            </div>
+            <div id="feedback-5" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Activity 6: Listening -->
+        <section id="section-6" class="section-container hidden">
+            <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 6: Listening (Dictation)</h3>
+            <p class="mb-4 text-gray-600 italic">Click the play button to hear the sentence. Type exactly what you hear in the box. Punctuation is not strictly graded, but spelling matters.</p>
+            
+            <div id="listening-questions" class="space-y-6"></div>
+            
+            <div class="mt-8 text-center no-print">
+                <button onclick="checkSection(6)" class="btn-modern bg-green-600 hover:bg-green-700 w-full md:w-auto" id="check-btn-6">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Check Answers for Activity 6
+                </button>
+            </div>
+            <div id="feedback-6" class="mt-4 hidden p-4 rounded text-center font-bold"></div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="section-results" class="section-container hidden print:block">
+            <h3 class="text-3xl font-bold mb-6 text-center text-blue-800 futuristic-text">Exam Results</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-4 text-center">Overall Score</h4>
+                    <div class="w-full h-64 flex justify-center">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div id="final-score-text" class="text-center text-3xl font-bold mt-4 text-blue-600"></div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg border border-gray-200">
+                    <h4 class="text-xl font-bold mb-4 text-center">Performance by Activity</h4>
+                    <div class="w-full h-64">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-6 rounded-lg mb-8 shadow">
+                <h4 class="text-2xl font-bold mb-4 text-blue-800"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> Personalized Recommendations</h4>
+                <ul id="recommendations-list" class="list-disc pl-6 space-y-2 text-gray-800 text-lg">
+                    <!-- Injected by JS -->
+                </ul>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-center gap-4 no-print mt-8">
+                <button onclick="reviewActivities()" class="btn-modern bg-purple-600 hover:bg-purple-700">
+                    <i class="fa-solid fa-search mr-2"></i> Review Activities
+                </button>
+                <button onclick="generatePDF()" class="btn-modern bg-red-600 hover:bg-red-700">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> Download PDF Report
+                </button>
+            </div>
+        </section>
+
+        <!-- Navigation Controls -->
+        <div id="navigation-controls" class="mt-10 flex justify-between items-center border-t border-gray-200 pt-6 no-print">
+            <button id="btn-prev" onclick="navigate(-1)" class="btn-modern bg-gray-600 hover:bg-gray-700 hidden">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Previous
+            </button>
+            <div class="flex-grow text-center text-gray-500 font-semibold" id="section-indicator">
+                Activity 1 of 6
+            </div>
+            <button id="btn-next" onclick="navigate(1)" class="btn-modern">
+                Next <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+            <button id="btn-submit" onclick="submitExam()" class="btn-modern bg-green-600 hover:bg-green-700 hidden">
+                Submit Exam <i class="fa-solid fa-flag-checkered ml-2"></i>
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- DATA DEFINITIONS ---
+
+    const data = {
+        reading: [
+            { id: "r1", type: "main", q: "What is the main idea of the text?", options: ["Scientists have solved all the world's mysteries.", "There are several famous mysteries in the world that people still wonder about.", "The Bermuda Triangle is the most dangerous place on Earth.", "Bigfoot is definitely a real animal living in North America."], ans: "There are several famous mysteries in the world that people still wonder about.", exp: "The text introduces several mysteries (Nazca, Bigfoot, Bermuda, Nessie) and explains that people still wonder about them." },
+            { id: "r2", type: "detail", q: "Where are the Nazca Lines located?", options: ["In Scotland", "In North America", "In Peru", "In Bermuda"], ans: "In Peru", exp: "Paragraph 2 states: 'One of the most famous mysteries is the Nazca Lines in Peru.'" },
+            { id: "r3", type: "detail", q: "According to the text, what do scientists think Bigfoot really is?", options: ["A gorilla", "An alien", "A bear in the dark", "A large human"], ans: "A bear in the dark", exp: "Paragraph 3 states: 'They think people are just seeing bears in the dark.'" },
+            { id: "r4", type: "detail", q: "What do scientists say is the real cause of accidents in the Bermuda Triangle?", options: ["Sea monsters", "Aliens taking ships", "Bad storms and human mistakes", "Magnetic fields"], ans: "Bad storms and human mistakes", exp: "Paragraph 4 states: 'Bad storms, strong water currents, and human mistakes cause these accidents.'" },
+            { id: "r5", type: "negative", q: "Which of the following mysteries is NOT mentioned in the text?", options: ["The Loch Ness Monster", "Bigfoot", "Aliens building the Pyramids", "The Nazca Lines"], ans: "Aliens building the Pyramids", exp: "The text mentions Nazca, Bigfoot, Bermuda Triangle, and Loch Ness, but not the Pyramids." },
+            { id: "r6", type: "vocab", q: "In paragraph 2, what does the word 'massive' mean?", options: ["Very small", "Very old", "Very large", "Very colorful"], ans: "Very large", exp: "Massive means huge or very large. The Nazca lines are huge pictures on the ground." },
+            { id: "r7", type: "vocab", q: "In paragraph 3, what does 'evidence' mean?", options: ["A funny story", "Proof that something is true", "A type of forest", "A scientific mistake"], ans: "Proof that something is true", exp: "Evidence refers to facts or objects (like photos or bodies) that prove something is real." },
+            { id: "r8", type: "inference", q: "Why do tourists travel to Scotland to see Loch Ness?", options: ["Because they want to swim in the deep lake.", "Because scientists proved a dinosaur lives there.", "Because they hope to see the famous monster 'Nessie'.", "Because they want to take blurry photos of wood."], ans: "Because they hope to see the famous monster 'Nessie'.", exp: "The text implies tourists go there hoping to catch a glimpse of the legendary creature." }
+        ],
+        writing: [
+            { id: "w1", text: "People believe Bigfoot hides in the forest, but nobody has found him." },
+            { id: "w2", text: "The Nazca lines are very old, and they are still visible today." },
+            { id: "w3", text: "Because the ocean is dangerous, ships sometimes disappear in bad storms." },
+            { id: "w4", text: "Tourists visit Scotland every year because they want to see Nessie." },
+            { id: "w5", text: "Scientists think the photos are fake, so they do not believe the stories." },
+            { id: "w6", text: "If you fly in an airplane, you can see the giant shapes." },
+            { id: "w7", text: "Although many people look for the monster, there is no clear evidence." },
+            { id: "w8", text: "He went to the lake yesterday, and he took his camera." },
+            { id: "w9", text: "When the weather gets bad, airplanes must avoid the Bermuda Triangle." },
+            { id: "w10", text: "Some people trust science, while others prefer to believe in magic." },
+            { id: "w11", text: "The creature has dark hair, and it leaves very large footprints." },
+            { id: "w12", text: "Even though the mystery is old, people still talk about it constantly." }
+        ],
+        grammar: [
+            { id: "g1", q: "Yesterday, I _____ a documentary about aliens.", options: ["watch", "watched", "will watch"], ans: "watched", exp: "'Yesterday' indicates the past tense." },
+            { id: "g2", q: "Right now, the scientists _____ the data.", options: ["analyze", "are analyzing", "analyzed"], ans: "are analyzing", exp: "'Right now' indicates present continuous tense." },
+            { id: "g3", q: "Tomorrow, we _____ to the museum to see the artifacts.", options: ["go", "went", "will go"], ans: "will go", exp: "'Tomorrow' indicates the future tense." },
+            { id: "g4", q: "They _____ believe in ghosts.", options: ["don't", "didn't", "won't"], ans: "don't", exp: "This is a general statement (present simple negative)." },
+            { id: "g5", q: "_____ you see the strange lights in the sky last night?", options: ["Do", "Did", "Will"], ans: "Did", exp: "'Last night' requires the past tense auxiliary 'Did'." },
+            { id: "g6", q: "She _____ reading a book about mysteries every weekend.", options: ["enjoys", "enjoyed", "will enjoy"], ans: "enjoys", exp: "'Every weekend' describes a habit (present simple)." },
+            { id: "g7", q: "Next year, he _____ a new book about Bigfoot.", options: ["writes", "wrote", "will write"], ans: "will write", exp: "'Next year' requires future tense." },
+            { id: "g8", q: "I _____ not visit the haunted house last Halloween.", options: ["do", "did", "will"], ans: "did", exp: "'Last Halloween' requires past tense." },
+            { id: "g9", q: "_____ they going to search the lake tomorrow?", options: ["Are", "Were", "Will"], ans: "Are", exp: "Future plan using 'going to' requires present 'be' verb." },
+            { id: "g10", q: "The airplane _____ safely two hours ago.", options: ["lands", "landed", "will land"], ans: "landed", exp: "'Two hours ago' is past tense." },
+            { id: "g11", q: "We _____ usually watch scary movies.", options: ["don't", "didn't", "won't"], ans: "don't", exp: "'Usually' indicates a present habit." },
+            { id: "g12", q: "_____ she find any clues during the investigation yesterday?", options: ["Does", "Did", "Will"], ans: "Did", exp: "'Yesterday' requires past tense 'Did'." },
+            { id: "g13", q: "I promise I _____ tell your secret.", options: ["don't", "didn't", "won't"], ans: "won't", exp: "Promises use 'will not' (won't)." },
+            { id: "g14", q: "The monster _____ deep in the water right now.", options: ["hides", "is hiding", "hid"], ans: "is hiding", exp: "'Right now' is present continuous." },
+            { id: "g15", q: "Many years ago, people _____ the world was flat.", options: ["think", "thought", "will think"], ans: "thought", exp: "'Many years ago' is past tense. The past of think is thought." },
+            { id: "g16", q: "He _____ to Scotland next summer.", options: ["travels", "traveled", "is going to travel"], ans: "is going to travel", exp: "'Next summer' is a future plan." },
+            { id: "g17", q: "Water _____ at 100 degrees Celsius.", options: ["boil", "boils", "boiled"], ans: "boils", exp: "A scientific fact uses present simple." },
+            { id: "g18", q: "Why _____ you cry during the movie last night?", options: ["do", "did", "will"], ans: "did", exp: "'Last night' requires past tense." },
+            { id: "g19", q: "Look at those dark clouds! It _____ rain.", options: ["rains", "rained", "is going to"], ans: "is going to", exp: "A prediction based on present evidence uses 'going to'." },
+            { id: "g20", q: "I _____ a strange noise outside my window just a moment ago.", options: ["hear", "heard", "will hear"], ans: "heard", exp: "'A moment ago' is past tense." }
+        ],
+        verbs: [
+            { id: "v1", q: "When the storm started, the ship (sink) quickly.", v: "sink", ans: "sank", exp: "Past tense of sink is sank." },
+            { id: "v2", q: "The explorer (find) an ancient map in the cave.", v: "find", ans: "found", exp: "Past tense of find is found." },
+            { id: "v3", q: "She (take) a photograph of the strange animal.", v: "take", ans: "took", exp: "Past tense of take is took." },
+            { id: "v4", q: "They (go) to the forest because they wanted to see Bigfoot.", v: "go", ans: "went", exp: "Past tense of go is went." },
+            { id: "v5", q: "He (see) a bright light in the sky before it disappeared.", v: "see", ans: "saw", exp: "Past tense of see is saw." },
+            { id: "v6", q: "The scientists (write) a report about their discoveries.", v: "write", ans: "wrote", exp: "Past tense of write is wrote." },
+            { id: "v7", q: "I (know) the answer, but I didn't say anything.", v: "know", ans: "knew", exp: "Past tense of know is knew." },
+            { id: "v8", q: "We (buy) a new compass for the trip.", v: "buy", ans: "bought", exp: "Past tense of buy is bought." },
+            { id: "v9", q: "The dog (run) away when it heard the thunder.", v: "run", ans: "ran", exp: "Past tense of run is ran." },
+            { id: "v10", q: "She (think) the story was just a myth.", v: "think", ans: "thought", exp: "Past tense of think is thought." },
+            { id: "v11", q: "The ancient people (build) massive structures.", v: "build", ans: "built", exp: "Past tense of build is built." },
+            { id: "v12", q: "He (tell) everyone about his strange experience.", v: "tell", ans: "told", exp: "Past tense of tell is told." },
+            { id: "v13", q: "They (make) a fire to stay warm during the night.", v: "make", ans: "made", exp: "Past tense of make is made." },
+            { id: "v14", q: "The bird (fly) over the desert lines.", v: "fly", ans: "flew", exp: "Past tense of fly is flew." },
+            { id: "v15", q: "I (read) a book about the Bermuda Triangle yesterday.", v: "read", ans: "read", exp: "Past tense of read is spelled 'read' (pronounced red)." },
+            { id: "v16", q: "The water (become) very rough during the storm.", v: "become", ans: "became", exp: "Past tense of become is became." },
+            { id: "v17", q: "She (catch) a cold while exploring the lake.", v: "catch", ans: "caught", exp: "Past tense of catch is caught." },
+            { id: "v18", q: "They (leave) the camp early in the morning.", v: "leave", ans: "left", exp: "Past tense of leave is left." },
+            { id: "v19", q: "He (give) me a map of the area.", v: "give", ans: "gave", exp: "Past tense of give is gave." },
+            { id: "v20", q: "We (hear) a loud noise coming from the trees.", v: "hear", ans: "heard", exp: "Past tense of hear is heard." }
+        ],
+        vocab: [
+            { id: "vo1", word: "Analyze", def: "To study something closely and carefully." },
+            { id: "vo2", word: "Approach", def: "A way of doing something or dealing with a problem." },
+            { id: "vo3", word: "Assess", def: "To judge or decide the amount, value, quality, or importance of something." },
+            { id: "vo4", word: "Assume", def: "To accept something to be true without question or proof." },
+            { id: "vo5", word: "Concept", def: "A principle or idea." },
+            { id: "vo6", word: "Context", def: "The situation within which something exists or happens." },
+            { id: "vo7", word: "Data", def: "Information, especially facts or numbers, collected to be examined." },
+            { id: "vo8", word: "Environment", def: "The conditions that you live or work in." },
+            { id: "vo9", word: "Estimate", def: "To guess or calculate the cost, size, value, etc. of something." },
+            { id: "vo10", word: "Factor", def: "A fact or situation that influences the result of something." },
+            { id: "vo11", word: "Function", def: "The natural purpose of something or the duty of a person." },
+            { id: "vo12", word: "Identify", def: "To recognize someone or something and say or prove who or what they are." },
+            { id: "vo13", word: "Indicate", def: "To show, point, or make clear in another way." },
+            { id: "vo14", word: "Involve", def: "To include someone or something in an activity." },
+            { id: "vo15", word: "Method", def: "A particular way of doing something." },
+            { id: "vo16", word: "Occur", def: "To happen, especially of accidents and other unexpected events." },
+            { id: "vo17", word: "Period", def: "A length of time." },
+            { id: "vo18", word: "Principle", def: "A basic idea or rule that explains or controls how something happens or works." },
+            { id: "vo19", word: "Require", def: "To need something or make something necessary." },
+            { id: "vo20", word: "Specific", def: "Relating to one thing and not others; clear and exact." }
+        ],
+        listening: [
+            { id: "l1", text: "The large footprints were found today." },
+            { id: "l2", text: "Nobody knows who built the lines." },
+            { id: "l3", text: "Ships disappeared in the deep ocean." },
+            { id: "l4", text: "He saw a shadow in the forest." },
+            { id: "l5", text: "They traveled to Scotland last summer." },
+            { id: "l6", text: "The weather changed very quickly today." },
+            { id: "l7", text: "Scientists analyze the new data carefully." },
+            { id: "l8", text: "She took a photo of the creature." },
+            { id: "l9", text: "The mystery remains unsolved even now." },
+            { id: "l10", text: "Ancient people drew shapes in the sand." },
+            { id: "l11", text: "Tourists want to see the famous monster." },
+            { id: "l12", text: "The airplane landed safely at the airport." },
+            { id: "l13", text: "He read a book about aliens yesterday." },
+            { id: "l14", text: "We found clear evidence in the cave." },
+            { id: "l15", text: "They walked through the dark forest alone." }
+        ]
+    };
+
+    // --- STATE MANAGEMENT ---
+    let currentSection = 1;
+    const totalSections = 6;
+    let scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    let sectionTotals = { 1: 8, 2: 12, 3: 20, 4: 20, 5: 20, 6: 15 };
+    let locked = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    // Scrambled Sentence State
+    let scrambledState = {}; // { w1: { pool: [], answer: [] } }
+
+    // --- INITIALIZATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+        // Set today's date
+        document.getElementById('examDate').valueAsDate = new Date();
+        
+        renderReading();
+        renderWriting();
+        renderGrammar();
+        renderVerbs();
+        renderVocab();
+        renderListening();
+        
+        updateNavigation();
+    });
+
+    // --- UTILITY FUNCTIONS ---
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function cleanString(str) {
+        return str.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").replace(/\s{2,}/g, " ").trim().toLowerCase();
+    }
+
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9; // Slightly slower for dictation
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Sorry, your browser does not support text-to-speech.");
+        }
+    }
+
+    // --- RENDER FUNCTIONS ---
+
+    function renderReading() {
+        const container = document.getElementById('reading-questions');
+        let html = '';
+        data.reading.forEach((item, index) => {
+            let optionsHtml = '';
+            // Shuffle options for display
+            let shuffledOptions = [...item.options];
+            shuffleArray(shuffledOptions);
+            
+            shuffledOptions.forEach((opt, optIdx) => {
+                optionsHtml += `
+                    <label class="flex items-center space-x-3 p-3 rounded bright-blue-outline cursor-pointer hover:bg-blue-50 transition">
+                        <input type="radio" name="${item.id}" value="${opt.replace(/"/g, '&quot;')}" class="form-radio h-5 w-5 text-blue-600">
+                        <span class="text-gray-800">${opt}</span>
+                    </label>
+                `;
+            });
+
+            html += `
+                <div class="mb-6 p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
+                    <p class="font-bold text-lg mb-3">${index + 1}. ${item.q}</p>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                    <div id="exp-${item.id}" class="mt-3 text-sm hidden p-2 rounded"></div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderWriting() {
+        const container = document.getElementById('writing-questions');
+        let html = '';
+        data.writing.forEach((item, index) => {
+            let words = item.text.split(' ');
+            let shuffledWords = shuffleArray([...words]);
+            
+            scrambledState[item.id] = { pool: shuffledWords, answer: [], original: item.text };
+
+            html += `
+                <div class="mb-6 p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="font-bold text-lg">Sentence ${index + 1}</p>
+                        <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="text-blue-600 hover:text-blue-800 no-print" title="Listen">
+                            <i class="fa-solid fa-volume-up text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="text-sm text-gray-500 mb-2 no-print">Click words to build the sentence:</div>
+                    
+                    <div id="pool-${item.id}" class="drop-zone bright-blue-outline mb-3 bg-gray-50">
+                        ${shuffledWords.map((word, wIdx) => `<span class="scrambled-word shadow-sm" onclick="moveWord('${item.id}', 'pool', ${wIdx})">${word}</span>`).join('')}
+                    </div>
+                    
+                    <div class="text-sm text-gray-500 mb-1 no-print">Your Answer:</div>
+                    <div id="answer-${item.id}" class="drop-zone bright-blue-outline bg-blue-50">
+                        <!-- Answer words go here -->
+                    </div>
+                    <div id="exp-${item.id}" class="mt-3 text-sm hidden p-2 rounded"></div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function moveWord(qId, from, wordIndex) {
+        if (locked[2]) return;
+        
+        let state = scrambledState[qId];
+        if (from === 'pool') {
+            let word = state.pool[wordIndex];
+            state.pool[wordIndex] = null; // Mark as used
+            state.answer.push({ word: word, originIdx: wordIndex });
+        } else if (from === 'answer') {
+            let item = state.answer[wordIndex];
+            state.pool[item.originIdx] = item.word; // Restore
+            state.answer.splice(wordIndex, 1);
+        }
+        updateScrambledUI(qId);
+    }
+
+    function updateScrambledUI(qId) {
+        let state = scrambledState[qId];
+        let poolDiv = document.getElementById(`pool-${qId}`);
+        let answerDiv = document.getElementById(`answer-${qId}`);
+        
+        let poolHtml = state.pool.map((word, idx) => {
+            if (word === null) return `<span class="scrambled-word used shadow-sm">X</span>`;
+            return `<span class="scrambled-word shadow-sm" onclick="moveWord('${qId}', 'pool', ${idx})">${word}</span>`;
+        }).join('');
+        
+        let answerHtml = state.answer.map((item, idx) => {
+            return `<span class="scrambled-word shadow-sm bg-blue-600 text-white" onclick="moveWord('${qId}', 'answer', ${idx})">${item.word}</span>`;
+        }).join('');
+
+        poolDiv.innerHTML = poolHtml;
+        answerDiv.innerHTML = answerHtml;
+    }
+
+    function renderGrammar() {
+        const container = document.getElementById('grammar-questions');
+        let html = '';
+        data.grammar.forEach((item, index) => {
+            let parts = item.q.split('_____');
+            let optionsHtml = item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+            
+            html += `
+                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
+                    <p class="mb-2"><span class="font-bold">${index + 1}.</span> ${parts[0]} 
+                        <select id="${item.id}" class="bright-blue-outline p-1 mx-1 text-blue-800 font-semibold bg-gray-50 cursor-pointer">
+                            <option value="">--select--</option>
+                            ${optionsHtml}
+                        </select> 
+                        ${parts[1]}
+                    </p>
+                    <div id="exp-${item.id}" class="mt-2 text-sm hidden p-2 rounded"></div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderVerbs() {
+        const container = document.getElementById('verbs-questions');
+        let html = '';
+        data.verbs.forEach((item, index) => {
+            html += `
+                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4" id="container-${item.id}">
+                    <p class="text-lg"><span class="font-bold">${index + 1}.</span> ${item.q}</p>
+                    <input type="text" id="${item.id}" placeholder="Past tense" class="bright-blue-outline p-2 w-full md:w-48 text-center text-blue-800 font-bold">
+                </div>
+                <div id="exp-${item.id}" class="text-sm hidden p-2 rounded ml-4 md:ml-8 -mt-2 mb-2"></div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderVocab() {
+        const container = document.getElementById('vocab-questions');
+        let defOptions = data.vocab.map(v => `<option value="${v.id}">${v.def}</option>`);
+        // Shuffle definitions for dropdowns to prevent simple index matching
+        shuffleArray(defOptions);
+        let defOptionsHtml = `<option value="">-- Select Definition --</option>` + defOptions.join('');
+
+        let html = '';
+        data.vocab.forEach((item, index) => {
+            html += `
+                <div class="p-3 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3" id="container-${item.id}">
+                    <div class="font-bold text-lg text-blue-900 w-full md:w-1/4">${index + 1}. ${item.word}</div>
+                    <select id="${item.id}" class="bright-blue-outline p-2 w-full md:w-3/4 text-gray-800 bg-gray-50 cursor-pointer">
+                        ${defOptionsHtml}
+                    </select>
+                </div>
+                <div id="exp-${item.id}" class="text-sm hidden p-2 rounded ml-4 -mt-2 mb-2"></div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function renderListening() {
+        const container = document.getElementById('listening-questions');
+        let html = '';
+        data.listening.forEach((item, index) => {
+            html += `
+                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
+                    <div class="flex items-center gap-4 mb-3">
+                        <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="btn-modern bg-blue-500 hover:bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center no-print shadow-md">
+                            <i class="fa-solid fa-play text-xl"></i>
+                        </button>
+                        <p class="font-bold text-lg">Sentence ${index + 1}</p>
+                    </div>
+                    <input type="text" id="${item.id}" placeholder="Type what you hear..." class="bright-blue-outline p-3 w-full text-lg">
+                    <div id="exp-${item.id}" class="mt-2 text-sm hidden p-2 rounded"></div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+
+    // --- CHECKING LOGIC ---
+
+    function checkSection(sectionNum) {
+        if (locked[sectionNum]) return;
+
+        let correctCount = 0;
+        let total = sectionTotals[sectionNum];
+
+        if (sectionNum === 1) {
+            data.reading.forEach(item => {
+                let radios = document.getElementsByName(item.id);
+                let selected = null;
+                for (let r of radios) {
+                    r.disabled = true;
+                    if (r.checked) selected = r.value;
+                }
+                let isCorrect = selected === item.ans;
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, item.exp, item.ans);
+            });
+        }
+        else if (sectionNum === 2) {
+            data.writing.forEach(item => {
+                let state = scrambledState[item.id];
+                let userSentence = state.answer.map(a => a.word).join(' ');
+                let isCorrect = userSentence === item.original;
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, `Correct sentence: ${item.original}`, item.original);
+            });
+            // Disable clicks
+            document.querySelectorAll('#section-2 .scrambled-word').forEach(el => el.style.pointerEvents = 'none');
+        }
+        else if (sectionNum === 3) {
+            data.grammar.forEach(item => {
+                let el = document.getElementById(item.id);
+                let selected = el.value;
+                el.disabled = true;
+                let isCorrect = selected === item.ans;
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, item.exp, item.ans);
+            });
+        }
+        else if (sectionNum === 4) {
+            data.verbs.forEach(item => {
+                let el = document.getElementById(item.id);
+                let selected = el.value.trim().toLowerCase();
+                el.disabled = true;
+                let isCorrect = selected === item.ans.toLowerCase();
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, item.exp, item.ans);
+            });
+        }
+        else if (sectionNum === 5) {
+            data.vocab.forEach(item => {
+                let el = document.getElementById(item.id);
+                let selected = el.value; // ID of the def selected
+                el.disabled = true;
+                let isCorrect = selected === item.id;
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, `Definition: ${item.def}`, "Correct match");
+            });
+        }
+        else if (sectionNum === 6) {
+            data.listening.forEach(item => {
+                let el = document.getElementById(item.id);
+                let selected = el.value;
+                el.disabled = true;
+                let isCorrect = cleanString(selected) === cleanString(item.text);
+                if (isCorrect) correctCount++;
+                showFeedback(item.id, isCorrect, `Correct sentence: ${item.text}`, item.text);
+            });
+        }
+
+        scores[sectionNum] = correctCount;
+        locked[sectionNum] = true;
+
+        let fbDiv = document.getElementById(`feedback-${sectionNum}`);
+        fbDiv.classList.remove('hidden');
+        fbDiv.innerHTML = `You scored ${correctCount} out of ${total} in this activity.`;
+        
+        let percentage = (correctCount / total) * 100;
+        if (percentage >= 80) fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-green-100 text-green-800 bright-blue-outline";
+        else if (percentage >= 60) fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-yellow-100 text-yellow-800 bright-blue-outline";
+        else fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-red-100 text-red-800 bright-blue-outline";
+
+        document.getElementById(`check-btn-${sectionNum}`).style.display = 'none';
+    }
+
+    function showFeedback(id, isCorrect, explanation, correctAnswer) {
+        let container = document.getElementById(`container-${id}`);
+        let expDiv = document.getElementById(`exp-${id}`);
+        
+        if (container) {
+            container.classList.remove('border-gray-200');
+            container.classList.add(isCorrect ? 'border-green-500' : 'border-red-500');
+            container.classList.add('border-2');
+        }
+        
+        if (expDiv) {
+            expDiv.classList.remove('hidden');
+            if (isCorrect) {
+                expDiv.classList.add('bg-green-50', 'text-green-700');
+                expDiv.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Correct!`;
+            } else {
+                expDiv.classList.add('bg-red-50', 'text-red-700');
+                expDiv.innerHTML = `<i class="fa-solid fa-times mr-1"></i> Incorrect. <br><strong>Answer:</strong> ${correctAnswer}<br><strong>Explanation:</strong> ${explanation}`;
+            }
+        }
+    }
+
+
+    // --- NAVIGATION LOGIC ---
+
+    function navigate(direction) {
+        document.getElementById(`section-${currentSection}`).classList.add('hidden');
+        currentSection += direction;
+        document.getElementById(`section-${currentSection}`).classList.remove('hidden');
+        
+        updateNavigation();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavigation() {
+        let prevBtn = document.getElementById('btn-prev');
+        let nextBtn = document.getElementById('btn-next');
+        let subBtn = document.getElementById('btn-submit');
+        let indicator = document.getElementById('section-indicator');
+        let pb = document.getElementById('progress-bar');
+
+        pb.style.width = `${((currentSection) / totalSections) * 100}%`;
+
+        if (currentSection === 1) {
+            prevBtn.classList.add('hidden');
+        } else {
+            prevBtn.classList.remove('hidden');
+        }
+
+        if (currentSection === totalSections) {
+            nextBtn.classList.add('hidden');
+            subBtn.classList.remove('hidden');
+        } else {
+            nextBtn.classList.remove('hidden');
+            subBtn.classList.add('hidden');
+        }
+        
+        indicator.innerText = `Activity ${currentSection} of ${totalSections}`;
+    }
+
+    // --- SUBMIT & RESULTS ---
+
+    function submitExam() {
+        let name = document.getElementById('studentName').value.trim();
+        if (!name) {
+            alert("Please enter your name before submitting.");
+            document.getElementById('studentName').focus();
+            return;
+        }
+
+        // Force check all un-checked sections
+        for (let i = 1; i <= 6; i++) {
+            if (!locked[i]) checkSection(i);
+        }
+
+        // Hide all activities, show results
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById(`section-${i}`).classList.add('hidden');
+        }
+        document.getElementById('navigation-controls').classList.add('hidden');
+        document.getElementById('section-results').classList.remove('hidden');
+        
+        renderResults();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderResults() {
+        let totalCorrect = 0;
+        let grandTotal = 0;
+        let percentages = [];
+
+        for (let i = 1; i <= 6; i++) {
+            totalCorrect += scores[i];
+            grandTotal += sectionTotals[i];
+            percentages.push((scores[i] / sectionTotals[i]) * 100);
+        }
+
+        let overallScore = Math.round((totalCorrect / grandTotal) * 100);
+        document.getElementById('final-score-text').innerText = `${overallScore}%`;
+
+        // Render Charts
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Correct', 'Incorrect'],
+                datasets: [{
+                    data: [totalCorrect, grandTotal - totalCorrect],
+                    backgroundColor: ['#10B981', '#EF4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Reading', 'Writing', 'Grammar', 'Verbs', 'Vocab', 'Listening'],
+                datasets: [{
+                    label: '% Correct',
+                    data: percentages,
+                    backgroundColor: '#007BFF',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+
+        generateRecommendations(percentages, overallScore);
+    }
+
+    function generateRecommendations(percentages, overall) {
+        const recList = document.getElementById('recommendations-list');
+        let recs = [];
+
+        // 1. General
+        if (overall >= 90) recs.push("Outstanding overall performance! You have a solid grasp of A2/B1 concepts.");
+        else if (overall >= 70) recs.push("Good effort. Reviewing your mistakes will help you achieve mastery.");
+        else recs.push("You need more practice overall. Consider dedicating extra time to English review each day.");
+
+        // 2. Reading (Activity 1)
+        if (percentages[0] < 75) recs.push("Reading: Practice reading short A2-level articles online and try summarizing the main idea to improve comprehension.");
+        else recs.push("Reading: Great reading comprehension! Challenge yourself with slightly longer or B1-level texts.");
+
+        // 3. Writing (Activity 2)
+        if (percentages[1] < 75) recs.push("Writing: Focus on sentence structure. Remember the order: Subject + Verb + Object, and practice using conjunctions (and, but, because).");
+        else recs.push("Writing: Excellent grasp of syntax and sentence construction.");
+
+        // 4. Grammar (Activity 3)
+        if (percentages[2] < 75) recs.push("Grammar: Pay close attention to time expressions (yesterday, tomorrow, usually) to help you choose the correct tense.");
+        else recs.push("Grammar: Strong understanding of verb tenses and their appropriate contexts.");
+
+        // 5. Verbs (Activity 4)
+        if (percentages[3] < 75) recs.push("Verbs: Memorize common irregular verbs in the past tense. Create flashcards for words like 'go/went' and 'see/saw'.");
+        else recs.push("Verbs: You handled the past tense conversions very well.");
+
+        // 6. Vocabulary (Activity 5)
+        if (percentages[4] < 75) recs.push("Vocabulary: Try using new Tier 2 academic words in your daily writing to remember their definitions and contexts better.");
+        else recs.push("Vocabulary: Excellent vocabulary knowledge. Keep reading to discover more advanced words.");
+
+        // 7. Listening (Activity 6)
+        if (percentages[5] < 75) recs.push("Listening: Practice dictation exercises online. Listen to short audio clips and try writing them down exactly as spoken.");
+        else recs.push("Listening: Great ear for detail! Your listening comprehension is sharp.");
+
+        // 8. Forward Looking
+        recs.push("Next Steps: Print or save your PDF report and review the specific explanations for any questions you got wrong.");
+
+        // Ensure exactly 8
+        recList.innerHTML = recs.slice(0, 8).map(r => `<li>${r}</li>`).join('');
+    }
+
+    function reviewActivities() {
+        document.getElementById('section-results').classList.add('hidden');
+        document.getElementById('navigation-controls').classList.remove('hidden');
+        
+        // Show first activity
+        currentSection = 1;
+        for (let i = 1; i <= 6; i++) {
+            if (i === 1) document.getElementById(`section-${i}`).classList.remove('hidden');
+            else document.getElementById(`section-${i}`).classList.add('hidden');
+        }
+        updateNavigation();
+    }
+
+    function generatePDF() {
+        const mainContent = document.getElementById('main-content');
+        const sectionResults = document.getElementById('section-results');
+
+        // Temporarily change layout to show results at the top
+        mainContent.style.display = 'flex';
+        mainContent.style.flexDirection = 'column';
+        sectionResults.style.order = '-1';
+
+        // Show all sections for PDF layout
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById(`section-${i}`).classList.remove('hidden');
+            document.getElementById(`section-${i}`).classList.add('print-break');
+        }
+        
+        const element = document.getElementById('app-container');
+        const name = document.getElementById('studentName').value || 'Student';
+        const dateObj = document.getElementById('examDate').valueAsDate;
+        const dateStr = dateObj ? dateObj.toISOString().split('T')[0] : 'Date';
+
+        const opt = {
+            margin:       0.5,
+            filename:     `Exam_C_${name}_${dateStr}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        // Temporarily change styling to fit PDF better
+        element.style.width = '100%';
+        element.style.maxWidth = '100%';
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            // Restore view
+            element.style.width = '';
+            element.style.maxWidth = '';
+            
+            // Restore normal layout order
+            mainContent.style.display = '';
+            mainContent.style.flexDirection = '';
+            sectionResults.style.order = '';
+
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`section-${i}`).classList.add('hidden');
+                document.getElementById(`section-${i}`).classList.remove('print-break');
+            }
+            // Keep results visible
+        });
+    }
+
+</script>
+</body>
+</html>
