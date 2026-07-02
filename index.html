@@ -73,8 +73,8 @@
         @media print {
             .no-print { display: none !important; }
             .print-break { page-break-before: always; }
-            body { background: white; }
-            #app-container { box-shadow: none; max-width: 100%; width: 100%; }
+            body { background: white; color: black; padding: 0 !important; }
+            #app-container { box-shadow: none; max-width: 100%; width: 100%; border: none; }
             .section-container { display: block !important; page-break-inside: avoid; margin-bottom: 2rem;}
         }
         /* Custom progress bar */
@@ -92,21 +92,48 @@
             color: #0369a1;
             border-radius: 0.25rem;
             font-weight: 600;
+            transition: transform 0.1s;
         }
-        .scrambled-word:hover { background-color: #bae6fd; }
-        .scrambled-word.used { visibility: hidden; }
+        .scrambled-word:hover { background-color: #bae6fd; transform: scale(1.05); }
+        .scrambled-word.used { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
         
         .drop-zone {
-            min-height: 50px;
+            min-height: 60px;
             display: flex;
             flex-wrap: wrap;
             gap: 0.5rem;
-            padding: 0.5rem;
+            padding: 0.75rem;
             background-color: #f8fafc;
+            border-radius: 0.5rem;
+        }
+
+        /* Message/toast custom component instead of window.alert() */
+        #custom-alert {
+            transition: opacity 0.3s ease-in-out;
         }
     </style>
 </head>
 <body class="p-4 md:p-8">
+
+<!-- Custom Alert Modal -->
+<div id="custom-alert" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full border-t-4 border-blue-600 animate-bounce-short">
+        <div class="flex items-start gap-4">
+            <div class="p-2 bg-blue-100 text-blue-600 rounded-full" id="alert-icon-container">
+                <i class="fa-solid fa-circle-info text-2xl" id="alert-icon"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-bold text-gray-900" id="alert-title">Notification</h3>
+                <p class="text-sm text-gray-600 mt-1" id="alert-message">This is a custom warning alert message.</p>
+            </div>
+        </div>
+        <div class="mt-6 flex justify-end">
+            <button onclick="closeAlert()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition">
+                OK
+            </button>
+        </div>
+    </div>
+</div>
 
 <div id="app-container" class="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden print:shadow-none">
     
@@ -134,14 +161,14 @@
 
     <!-- Progress Bar -->
     <div class="w-full bg-gray-200 h-2 no-print">
-        <div id="progress-bar" class="bg-blue-600 h-2 progress-bar-fill" style="width: 0%"></div>
+        <div id="progress-bar" class="bg-blue-600 h-2 progress-bar-fill" style="width: 16.66%"></div>
     </div>
 
     <!-- Main Content Area -->
     <div id="main-content" class="p-6 md:p-10">
         
         <!-- Activity 1: Reading -->
-        <section id="section-1" class="section-container hidden">
+        <section id="section-1" class="section-container">
             <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 1: Reading Comprehension</h3>
             <p class="mb-4 text-gray-600 italic">Read the following text about world mysteries and answer the questions. (A2 Level)</p>
             
@@ -173,7 +200,7 @@
         <!-- Activity 2: Writing -->
         <section id="section-2" class="section-container hidden">
             <h3 class="text-2xl font-bold mb-4 text-blue-800 futuristic-text border-b-2 border-blue-200 pb-2">Activity 2: Writing (Scrambled Sentences)</h3>
-            <p class="mb-4 text-gray-600 italic">Click the words to put them in the correct order to form compound and complex sentences about mysteries. Click a word in the answer box to remove it. You can listen to the correct sentence.</p>
+            <p class="mb-4 text-gray-600 italic font-medium"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> How to solve: Click on the light-blue words to place them in order inside the text box. If you make a mistake, simply click on any word inside the input box to remove it.</p>
             
             <div id="writing-questions" class="space-y-8"></div>
             
@@ -273,7 +300,7 @@
                 </ul>
             </div>
 
-            <div class="flex flex-col md:flex-row justify-center gap-4 no-print mt-8">
+            <div class="flex flex-col sm:flex-row justify-center gap-4 no-print mt-8">
                 <button onclick="reviewActivities()" class="btn-modern bg-purple-600 hover:bg-purple-700">
                     <i class="fa-solid fa-search mr-2"></i> Review Activities
                 </button>
@@ -303,8 +330,47 @@
 </div>
 
 <script>
-    // --- DATA DEFINITIONS ---
+    // Set default date to today
+    document.getElementById('examDate').valueAsDate = new Date();
 
+    // Custom alerts instead of alert()
+    function showAlert(title, message, iconType = "info") {
+        document.getElementById('alert-title').innerText = title;
+        document.getElementById('alert-message').innerText = message;
+        const iconEl = document.getElementById('alert-icon');
+        const containerEl = document.getElementById('alert-icon-container');
+        
+        if (iconType === "warning") {
+            iconEl.className = "fa-solid fa-triangle-exclamation text-2xl";
+            containerEl.className = "p-2 bg-amber-100 text-amber-600 rounded-full";
+        } else if (iconType === "success") {
+            iconEl.className = "fa-solid fa-circle-check text-2xl";
+            containerEl.className = "p-2 bg-green-100 text-green-600 rounded-full";
+        } else {
+            iconEl.className = "fa-solid fa-circle-info text-2xl";
+            containerEl.className = "p-2 bg-blue-100 text-blue-600 rounded-full";
+        }
+        document.getElementById('custom-alert').classList.remove('hidden');
+    }
+
+    function closeAlert() {
+        document.getElementById('custom-alert').classList.add('hidden');
+    }
+
+    // Speech Synthesis helper
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // stop current speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            showAlert("Unsupported", "Text-to-speech is not supported on this browser.", "warning");
+        }
+    }
+
+    // --- DATA DEFINITIONS ---
     const data = {
         reading: [
             { id: "r1", type: "main", q: "What is the main idea of the text?", options: ["Scientists have solved all the world's mysteries.", "There are several famous mysteries in the world that people still wonder about.", "The Bermuda Triangle is the most dangerous place on Earth.", "Bigfoot is definitely a real animal living in North America."], ans: "There are several famous mysteries in the world that people still wonder about.", exp: "The text introduces several mysteries (Nazca, Bigfoot, Bermuda, Nessie) and explains that people still wonder about them." },
@@ -415,565 +481,718 @@
         ]
     };
 
-    // --- STATE MANAGEMENT ---
+    // --- RENDER & STATE MANAGEMENT ---
     let currentSection = 1;
     const totalSections = 6;
-    let scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-    let sectionTotals = { 1: 8, 2: 12, 3: 20, 4: 20, 5: 20, 6: 15 };
-    let locked = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+    
+    // User Answers Storage
+    const userAnswers = {
+        reading: {},  // { r1: "option text" }
+        writing: {},  // { w1: ["array", "of", "words"] }
+        grammar: {},  // { g1: "option" }
+        verbs: {},    // { v1: "input text" }
+        vocab: {},    // { vo1: "matching word" }
+        listening: {} // { l1: "input text" }
+    };
 
-    // Scrambled Sentence State
-    let scrambledState = {}; // { w1: { pool: [], answer: [] } }
+    // Flags to prevent editing checked answers
+    const checkedSections = {
+        1: false, 2: false, 3: false, 4: false, 5: false, 6: false
+    };
 
-    // --- INITIALIZATION ---
-    document.addEventListener("DOMContentLoaded", () => {
-        // Set today's date
-        document.getElementById('examDate').valueAsDate = new Date();
-        
-        renderReading();
-        renderWriting();
-        renderGrammar();
-        renderVerbs();
-        renderVocab();
-        renderListening();
-        
-        updateNavigation();
+    // Initialize application
+    window.addEventListener('DOMContentLoaded', () => {
+        renderReadingQuestions();
+        renderWritingQuestions();
+        renderGrammarQuestions();
+        renderVerbsQuestions();
+        renderVocabQuestions();
+        renderListeningQuestions();
+        updateUI();
     });
 
-    // --- UTILITY FUNCTIONS ---
+    // Helper to shuffle arrays (for scrambled sentences)
     function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
+            [arr[i], arr[j]] = [arr[j], arr[i]];
         }
-        return array;
+        return arr;
     }
 
-    function cleanString(str) {
-        return str.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").replace(/\s{2,}/g, " ").trim().toLowerCase();
-    }
-
-    function speakText(text) {
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US';
-            utterance.rate = 0.9; // Slightly slower for dictation
-            window.speechSynthesis.speak(utterance);
-        } else {
-            alert("Sorry, your browser does not support text-to-speech.");
-        }
-    }
-
-    // --- RENDER FUNCTIONS ---
-
-    function renderReading() {
+    // --- ACTIVITY 1: READING ---
+    function renderReadingQuestions() {
         const container = document.getElementById('reading-questions');
-        let html = '';
-        data.reading.forEach((item, index) => {
-            let optionsHtml = '';
-            // Shuffle options for display
-            let shuffledOptions = [...item.options];
-            shuffleArray(shuffledOptions);
-            
-            shuffledOptions.forEach((opt, optIdx) => {
-                optionsHtml += `
-                    <label class="flex items-center space-x-3 p-3 rounded bright-blue-outline cursor-pointer hover:bg-blue-50 transition">
-                        <input type="radio" name="${item.id}" value="${opt.replace(/"/g, '&quot;')}" class="form-radio h-5 w-5 text-blue-600">
-                        <span class="text-gray-800">${opt}</span>
-                    </label>
-                `;
-            });
-
-            html += `
-                <div class="mb-6 p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
-                    <p class="font-bold text-lg mb-3">${index + 1}. ${item.q}</p>
-                    <div class="space-y-2">
-                        ${optionsHtml}
-                    </div>
-                    <div id="exp-${item.id}" class="mt-3 text-sm hidden p-2 rounded"></div>
+        container.innerHTML = data.reading.map((q, idx) => `
+            <div class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm relative hover:shadow-md transition">
+                <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 uppercase">${q.type}</span>
+                <p class="font-bold text-gray-900 mb-3 text-lg">${idx + 1}. ${q.q}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${q.options.map(option => `
+                        <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-gray-50 transition border-gray-200">
+                            <input type="radio" name="reading_${q.id}" value="${option}" 
+                                class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                                onchange="saveReadingAnswer('${q.id}', '${option}')"
+                                ${checkedSections[1] ? 'disabled' : ''}>
+                            <span class="text-gray-700 font-medium">${option}</span>
+                        </label>
+                    `).join('')}
                 </div>
-            `;
-        });
-        container.innerHTML = html;
+                <div id="explain_reading_${q.id}" class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded text-sm hidden"></div>
+            </div>
+        `).join('');
     }
 
-    function renderWriting() {
-        const container = document.getElementById('writing-questions');
-        let html = '';
-        data.writing.forEach((item, index) => {
-            let words = item.text.split(' ');
-            let shuffledWords = shuffleArray([...words]);
-            
-            scrambledState[item.id] = { pool: shuffledWords, answer: [], original: item.text };
+    function saveReadingAnswer(qId, val) {
+        userAnswers.reading[qId] = val;
+    }
 
-            html += `
-                <div class="mb-6 p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
-                    <div class="flex justify-between items-center mb-2">
-                        <p class="font-bold text-lg">Sentence ${index + 1}</p>
-                        <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="text-blue-600 hover:text-blue-800 no-print" title="Listen">
-                            <i class="fa-solid fa-volume-up text-xl"></i>
+    // --- ACTIVITY 2: WRITING ---
+    function renderWritingQuestions() {
+        const container = document.getElementById('writing-questions');
+        container.innerHTML = data.writing.map((item, idx) => {
+            // Clean sentence and split words
+            const words = item.text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").split(/\s+/);
+            const scrambled = shuffleArray(words);
+            userAnswers.writing[item.id] = []; // Initialize
+
+            return `
+                <div class="p-6 bg-white rounded-xl border border-gray-200 shadow-sm relative hover:shadow-md transition">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-lg font-bold text-gray-800">Sentence ${idx + 1}</span>
+                        <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="text-blue-600 hover:text-blue-800 text-lg flex items-center gap-2 font-semibold">
+                            <i class="fa-solid fa-volume-high"></i> Listen
                         </button>
                     </div>
-                    <div class="text-sm text-gray-500 mb-2 no-print">Click words to build the sentence:</div>
-                    
-                    <div id="pool-${item.id}" class="drop-zone bright-blue-outline mb-3 bg-gray-50">
-                        ${shuffledWords.map((word, wIdx) => `<span class="scrambled-word shadow-sm" onclick="moveWord('${item.id}', 'pool', ${wIdx})">${word}</span>`).join('')}
+
+                    <!-- Selected Words Dropzone -->
+                    <div class="mb-4">
+                        <span class="text-sm text-gray-500 font-medium block mb-1">Your Sentence Assembly:</span>
+                        <div id="dropzone_${item.id}" class="drop-zone border-2 border-dashed border-blue-300 rounded-lg">
+                            <span class="text-gray-400 italic text-sm self-center pointer-events-none w-full text-center">Click words below to assemble...</span>
+                        </div>
                     </div>
-                    
-                    <div class="text-sm text-gray-500 mb-1 no-print">Your Answer:</div>
-                    <div id="answer-${item.id}" class="drop-zone bright-blue-outline bg-blue-50">
-                        <!-- Answer words go here -->
+
+                    <!-- Available Words Pool -->
+                    <div>
+                        <span class="text-sm text-gray-500 font-medium block mb-1">Word Bank (Click words):</span>
+                        <div id="pool_${item.id}" class="flex flex-wrap gap-2 p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                            ${scrambled.map((word, wordIdx) => `
+                                <span id="word_${item.id}_${wordIdx}" onclick="wordClicked('${item.id}', '${wordIdx}', '${word.replace(/'/g, "\\'")}')" class="scrambled-word">
+                                    ${word}
+                                </span>
+                            `).join('')}
+                        </div>
                     </div>
-                    <div id="exp-${item.id}" class="mt-3 text-sm hidden p-2 rounded"></div>
+                    <div id="explain_writing_${item.id}" class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded text-sm hidden"></div>
                 </div>
             `;
-        });
-        container.innerHTML = html;
+        }).join('');
     }
 
-    function moveWord(qId, from, wordIndex) {
-        if (locked[2]) return;
-        
-        let state = scrambledState[qId];
-        if (from === 'pool') {
-            let word = state.pool[wordIndex];
-            state.pool[wordIndex] = null; // Mark as used
-            state.answer.push({ word: word, originIdx: wordIndex });
-        } else if (from === 'answer') {
-            let item = state.answer[wordIndex];
-            state.pool[item.originIdx] = item.word; // Restore
-            state.answer.splice(wordIndex, 1);
+    function wordClicked(itemId, wordIdx, wordValue) {
+        if (checkedSections[2]) return; // locked
+
+        const poolWord = document.getElementById(`word_${itemId}_${wordIdx}`);
+        if (poolWord.classList.contains('used')) return;
+
+        // Visual Hide
+        poolWord.classList.add('used');
+
+        // Add to state
+        userAnswers.writing[itemId].push({ index: wordIdx, word: wordValue });
+
+        renderSelectedWords(itemId);
+    }
+
+    function renderSelectedWords(itemId) {
+        const dropzone = document.getElementById(`dropzone_${itemId}`);
+        const currentList = userAnswers.writing[itemId];
+
+        if (currentList.length === 0) {
+            dropzone.innerHTML = `<span class="text-gray-400 italic text-sm self-center pointer-events-none w-full text-center">Click words below to assemble...</span>`;
+            return;
         }
-        updateScrambledUI(qId);
+
+        dropzone.innerHTML = currentList.map((itemObj, i) => `
+            <span onclick="removeWord('${itemId}', ${i})" class="bg-blue-600 text-white font-semibold py-1 px-3 rounded cursor-pointer hover:bg-red-500 hover:line-through transition">
+                ${itemObj.word}
+            </span>
+        `).join('');
     }
 
-    function updateScrambledUI(qId) {
-        let state = scrambledState[qId];
-        let poolDiv = document.getElementById(`pool-${qId}`);
-        let answerDiv = document.getElementById(`answer-${qId}`);
-        
-        let poolHtml = state.pool.map((word, idx) => {
-            if (word === null) return `<span class="scrambled-word used shadow-sm">X</span>`;
-            return `<span class="scrambled-word shadow-sm" onclick="moveWord('${qId}', 'pool', ${idx})">${word}</span>`;
-        }).join('');
-        
-        let answerHtml = state.answer.map((item, idx) => {
-            return `<span class="scrambled-word shadow-sm bg-blue-600 text-white" onclick="moveWord('${qId}', 'answer', ${idx})">${item.word}</span>`;
-        }).join('');
+    function removeWord(itemId, arrayIndex) {
+        if (checkedSections[2]) return; // locked
 
-        poolDiv.innerHTML = poolHtml;
-        answerDiv.innerHTML = answerHtml;
+        const wordObj = userAnswers.writing[itemId][arrayIndex];
+        
+        // Show in pool again
+        const poolWord = document.getElementById(`word_${itemId}_${wordObj.index}`);
+        if (poolWord) poolWord.classList.remove('used');
+
+        // Remove from list
+        userAnswers.writing[itemId].splice(arrayIndex, 1);
+
+        renderSelectedWords(itemId);
     }
 
-    function renderGrammar() {
+    // --- ACTIVITY 3: GRAMMAR ---
+    function renderGrammarQuestions() {
         const container = document.getElementById('grammar-questions');
-        let html = '';
-        data.grammar.forEach((item, index) => {
-            let parts = item.q.split('_____');
-            let optionsHtml = item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
-            
-            html += `
-                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
-                    <p class="mb-2"><span class="font-bold">${index + 1}.</span> ${parts[0]} 
-                        <select id="${item.id}" class="bright-blue-outline p-1 mx-1 text-blue-800 font-semibold bg-gray-50 cursor-pointer">
-                            <option value="">--select--</option>
-                            ${optionsHtml}
-                        </select> 
-                        ${parts[1]}
-                    </p>
-                    <div id="exp-${item.id}" class="mt-2 text-sm hidden p-2 rounded"></div>
+        container.innerHTML = data.grammar.map((q, idx) => `
+            <div class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition">
+                <p class="font-bold text-gray-900 mb-3 text-base">${idx + 1}. ${q.q}</p>
+                <div class="grid grid-cols-3 gap-2">
+                    ${q.options.map(option => `
+                        <label class="flex items-center justify-center gap-2 p-2 text-sm rounded-lg border cursor-pointer hover:bg-gray-50 transition border-gray-200">
+                            <input type="radio" name="grammar_${q.id}" value="${option}" 
+                                class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                                onchange="saveGrammarAnswer('${q.id}', '${option}')"
+                                ${checkedSections[3] ? 'disabled' : ''}>
+                            <span class="text-gray-700 font-semibold">${option}</span>
+                        </label>
+                    `).join('')}
                 </div>
-            `;
-        });
-        container.innerHTML = html;
+                <div id="explain_grammar_${q.id}" class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded text-sm hidden"></div>
+            </div>
+        `).join('');
     }
 
-    function renderVerbs() {
+    function saveGrammarAnswer(qId, val) {
+        userAnswers.grammar[qId] = val;
+    }
+
+    // --- ACTIVITY 4: VERBS ---
+    function renderVerbsQuestions() {
         const container = document.getElementById('verbs-questions');
-        let html = '';
-        data.verbs.forEach((item, index) => {
-            html += `
-                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4" id="container-${item.id}">
-                    <p class="text-lg"><span class="font-bold">${index + 1}.</span> ${item.q}</p>
-                    <input type="text" id="${item.id}" placeholder="Past tense" class="bright-blue-outline p-2 w-full md:w-48 text-center text-blue-800 font-bold">
+        container.innerHTML = data.verbs.map((q, idx) => `
+            <div class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition">
+                <div class="flex-1">
+                    <p class="font-bold text-gray-900 text-base mb-1">${idx + 1}. ${q.q}</p>
                 </div>
-                <div id="exp-${item.id}" class="text-sm hidden p-2 rounded ml-4 md:ml-8 -mt-2 mb-2"></div>
-            `;
-        });
-        container.innerHTML = html;
+                <div class="w-full md:w-64">
+                    <input type="text" id="verb_input_${q.id}" placeholder="Type past tense of '${q.v}'" 
+                        class="bright-blue-outline w-full px-4 py-2 text-gray-900 font-medium"
+                        onchange="saveVerbAnswer('${q.id}', this.value)"
+                        ${checkedSections[4] ? 'disabled' : ''}>
+                </div>
+                <div id="explain_verbs_${q.id}" class="mt-1 p-3 bg-slate-50 border border-slate-200 rounded text-sm hidden w-full md:w-auto"></div>
+            </div>
+        `).join('');
     }
 
-    function renderVocab() {
-        const container = document.getElementById('vocab-questions');
-        let defOptions = data.vocab.map(v => `<option value="${v.id}">${v.def}</option>`);
-        // Shuffle definitions for dropdowns to prevent simple index matching
-        shuffleArray(defOptions);
-        let defOptionsHtml = `<option value="">-- Select Definition --</option>` + defOptions.join('');
+    function saveVerbAnswer(qId, val) {
+        userAnswers.verbs[qId] = val.trim();
+    }
 
-        let html = '';
-        data.vocab.forEach((item, index) => {
-            html += `
-                <div class="p-3 bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3" id="container-${item.id}">
-                    <div class="font-bold text-lg text-blue-900 w-full md:w-1/4">${index + 1}. ${item.word}</div>
-                    <select id="${item.id}" class="bright-blue-outline p-2 w-full md:w-3/4 text-gray-800 bg-gray-50 cursor-pointer">
-                        ${defOptionsHtml}
+    // --- ACTIVITY 5: VOCABULARY ---
+    function renderVocabQuestions() {
+        const container = document.getElementById('vocab-questions');
+        // Let's create static shuffled options for the definition dropdown list to make matching beautiful and non-trivial
+        const allDefinitions = data.vocab.map(item => item.def);
+        const shuffledDefs = shuffleArray(allDefinitions);
+
+        container.innerHTML = data.vocab.map((vItem, idx) => `
+            <div class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md transition">
+                <div class="w-full md:w-44 shrink-0">
+                    <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 font-extrabold rounded-lg border border-indigo-100 text-base">
+                        ${vItem.word}
+                    </span>
+                </div>
+                <div class="flex-1">
+                    <select id="vocab_select_${vItem.id}" onchange="saveVocabAnswer('${vItem.id}', this.value)"
+                        class="bright-blue-outline w-full px-4 py-2.5 text-gray-700 cursor-pointer font-medium"
+                        ${checkedSections[5] ? 'disabled' : ''}>
+                        <option value="">-- Choose matching definition --</option>
+                        ${shuffledDefs.map(def => `
+                            <option value="${def}">${def}</option>
+                        `).join('')}
                     </select>
                 </div>
-                <div id="exp-${item.id}" class="text-sm hidden p-2 rounded ml-4 -mt-2 mb-2"></div>
-            `;
-        });
-        container.innerHTML = html;
+                <div id="explain_vocab_${vItem.id}" class="mt-1 p-2 bg-slate-50 border border-slate-200 rounded text-sm hidden"></div>
+            </div>
+        `).join('');
     }
 
-    function renderListening() {
+    function saveVocabAnswer(qId, val) {
+        userAnswers.vocab[qId] = val;
+    }
+
+    // --- ACTIVITY 6: LISTENING ---
+    function renderListeningQuestions() {
         const container = document.getElementById('listening-questions');
-        let html = '';
-        data.listening.forEach((item, index) => {
-            html += `
-                <div class="p-4 bg-white rounded-lg shadow-sm border border-gray-200" id="container-${item.id}">
-                    <div class="flex items-center gap-4 mb-3">
-                        <button onclick="speakText('${item.text.replace(/'/g, "\\'")}')" class="btn-modern bg-blue-500 hover:bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center no-print shadow-md">
-                            <i class="fa-solid fa-play text-xl"></i>
-                        </button>
-                        <p class="font-bold text-lg">Sentence ${index + 1}</p>
+        container.innerHTML = data.listening.map((q, idx) => `
+            <div class="p-5 bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold text-sm">${idx + 1}</span>
+                        <p class="font-bold text-gray-900 text-base">Press Play and transcribe sentence</p>
                     </div>
-                    <input type="text" id="${item.id}" placeholder="Type what you hear..." class="bright-blue-outline p-3 w-full text-lg">
-                    <div id="exp-${item.id}" class="mt-2 text-sm hidden p-2 rounded"></div>
+                    <button onclick="speakText('${q.text.replace(/'/g, "\\'")}')" class="btn-modern flex items-center gap-2 self-start py-1.5 px-4 bg-blue-600 hover:bg-blue-700 text-sm">
+                        <i class="fa-solid fa-play"></i> Play Audio
+                    </button>
                 </div>
-            `;
-        });
-        container.innerHTML = html;
+                <div>
+                    <input type="text" id="listening_input_${q.id}" placeholder="Type what you hear..." 
+                        class="bright-blue-outline w-full px-4 py-2.5 text-gray-900 font-medium"
+                        onchange="saveListeningAnswer('${q.id}', this.value)"
+                        ${checkedSections[6] ? 'disabled' : ''}>
+                </div>
+                <div id="explain_listening_${q.id}" class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded text-sm hidden"></div>
+            </div>
+        `).join('');
     }
 
-
-    // --- CHECKING LOGIC ---
-
-    function checkSection(sectionNum) {
-        if (locked[sectionNum]) return;
-
-        let correctCount = 0;
-        let total = sectionTotals[sectionNum];
-
-        if (sectionNum === 1) {
-            data.reading.forEach(item => {
-                let radios = document.getElementsByName(item.id);
-                let selected = null;
-                for (let r of radios) {
-                    r.disabled = true;
-                    if (r.checked) selected = r.value;
-                }
-                let isCorrect = selected === item.ans;
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, item.exp, item.ans);
-            });
-        }
-        else if (sectionNum === 2) {
-            data.writing.forEach(item => {
-                let state = scrambledState[item.id];
-                let userSentence = state.answer.map(a => a.word).join(' ');
-                let isCorrect = userSentence === item.original;
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, `Correct sentence: ${item.original}`, item.original);
-            });
-            // Disable clicks
-            document.querySelectorAll('#section-2 .scrambled-word').forEach(el => el.style.pointerEvents = 'none');
-        }
-        else if (sectionNum === 3) {
-            data.grammar.forEach(item => {
-                let el = document.getElementById(item.id);
-                let selected = el.value;
-                el.disabled = true;
-                let isCorrect = selected === item.ans;
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, item.exp, item.ans);
-            });
-        }
-        else if (sectionNum === 4) {
-            data.verbs.forEach(item => {
-                let el = document.getElementById(item.id);
-                let selected = el.value.trim().toLowerCase();
-                el.disabled = true;
-                let isCorrect = selected === item.ans.toLowerCase();
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, item.exp, item.ans);
-            });
-        }
-        else if (sectionNum === 5) {
-            data.vocab.forEach(item => {
-                let el = document.getElementById(item.id);
-                let selected = el.value; // ID of the def selected
-                el.disabled = true;
-                let isCorrect = selected === item.id;
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, `Definition: ${item.def}`, "Correct match");
-            });
-        }
-        else if (sectionNum === 6) {
-            data.listening.forEach(item => {
-                let el = document.getElementById(item.id);
-                let selected = el.value;
-                el.disabled = true;
-                let isCorrect = cleanString(selected) === cleanString(item.text);
-                if (isCorrect) correctCount++;
-                showFeedback(item.id, isCorrect, `Correct sentence: ${item.text}`, item.text);
-            });
-        }
-
-        scores[sectionNum] = correctCount;
-        locked[sectionNum] = true;
-
-        let fbDiv = document.getElementById(`feedback-${sectionNum}`);
-        fbDiv.classList.remove('hidden');
-        fbDiv.innerHTML = `You scored ${correctCount} out of ${total} in this activity.`;
-        
-        let percentage = (correctCount / total) * 100;
-        if (percentage >= 80) fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-green-100 text-green-800 bright-blue-outline";
-        else if (percentage >= 60) fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-yellow-100 text-yellow-800 bright-blue-outline";
-        else fbDiv.className = "mt-4 p-4 rounded text-center font-bold bg-red-100 text-red-800 bright-blue-outline";
-
-        document.getElementById(`check-btn-${sectionNum}`).style.display = 'none';
-    }
-
-    function showFeedback(id, isCorrect, explanation, correctAnswer) {
-        let container = document.getElementById(`container-${id}`);
-        let expDiv = document.getElementById(`exp-${id}`);
-        
-        if (container) {
-            container.classList.remove('border-gray-200');
-            container.classList.add(isCorrect ? 'border-green-500' : 'border-red-500');
-            container.classList.add('border-2');
-        }
-        
-        if (expDiv) {
-            expDiv.classList.remove('hidden');
-            if (isCorrect) {
-                expDiv.classList.add('bg-green-50', 'text-green-700');
-                expDiv.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Correct!`;
-            } else {
-                expDiv.classList.add('bg-red-50', 'text-red-700');
-                expDiv.innerHTML = `<i class="fa-solid fa-times mr-1"></i> Incorrect. <br><strong>Answer:</strong> ${correctAnswer}<br><strong>Explanation:</strong> ${explanation}`;
-            }
-        }
+    function saveListeningAnswer(qId, val) {
+        userAnswers.listening[qId] = val.trim();
     }
 
 
     // --- NAVIGATION LOGIC ---
-
     function navigate(direction) {
+        // Hide current
         document.getElementById(`section-${currentSection}`).classList.add('hidden');
+
+        // Increment
         currentSection += direction;
+
+        // Show next
         document.getElementById(`section-${currentSection}`).classList.remove('hidden');
-        
-        updateNavigation();
+
+        updateUI();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function updateNavigation() {
-        let prevBtn = document.getElementById('btn-prev');
-        let nextBtn = document.getElementById('btn-next');
-        let subBtn = document.getElementById('btn-submit');
-        let indicator = document.getElementById('section-indicator');
-        let pb = document.getElementById('progress-bar');
+    function updateUI() {
+        // Section Indicator Text
+        const indicator = document.getElementById('section-indicator');
+        if (currentSection <= totalSections) {
+            indicator.innerText = `Activity ${currentSection} of ${totalSections}`;
+        } else {
+            indicator.innerText = `Final Report`;
+        }
 
-        pb.style.width = `${((currentSection) / totalSections) * 100}%`;
+        // Progress bar percentage
+        const progressPercent = (currentSection / (totalSections + 1)) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
 
+        // Buttons Visibility
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+        const submitBtn = document.getElementById('btn-submit');
+
+        // Previous button
         if (currentSection === 1) {
             prevBtn.classList.add('hidden');
         } else {
             prevBtn.classList.remove('hidden');
         }
 
-        if (currentSection === totalSections) {
-            nextBtn.classList.add('hidden');
-            subBtn.classList.remove('hidden');
-        } else {
+        // Next and Submit buttons
+        if (currentSection < totalSections) {
             nextBtn.classList.remove('hidden');
-            subBtn.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+        } else if (currentSection === totalSections) {
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+        } else {
+            // Results Mode
+            prevBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            indicator.innerText = "Exam Completed!";
         }
-        
-        indicator.innerText = `Activity ${currentSection} of ${totalSections}`;
     }
 
-    // --- SUBMIT & RESULTS ---
+
+    // --- ANSWER VERIFICATION SYSTEM ---
+    function checkSection(secNum) {
+        let score = 0;
+        let total = 0;
+        let feedbackEl = document.getElementById(`feedback-${secNum}`);
+        feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-amber-100', 'text-amber-800');
+
+        if (secNum === 1) {
+            // Reading Section Grading
+            total = data.reading.length;
+            data.reading.forEach(q => {
+                const userAns = userAnswers.reading[q.id];
+                const explainBox = document.getElementById(`explain_reading_${q.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+                
+                if (userAns === q.ans) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> <strong>Correct!</strong> ${q.exp}`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Incorrect.</strong> Correct answer: "${q.ans}". <br><span class="text-xs text-gray-500">${q.exp}</span>`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+        else if (secNum === 2) {
+            // Writing Section Grading
+            total = data.writing.length;
+            data.writing.forEach(item => {
+                const userAssembly = userAnswers.writing[item.id].map(obj => obj.word).join(" ");
+                const explainBox = document.getElementById(`explain_writing_${item.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+
+                // Standard clean helper for comparison
+                const sanitize = s => s.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+                
+                if (sanitize(userAssembly) === sanitize(item.text)) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> <strong>Perfect!</strong> Correct sentence order.`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Incorrect.</strong> Correct: <span class="font-semibold text-gray-900">${item.text}</span>`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+        else if (secNum === 3) {
+            // Grammar Section Grading
+            total = data.grammar.length;
+            data.grammar.forEach(q => {
+                const userAns = userAnswers.grammar[q.id];
+                const explainBox = document.getElementById(`explain_grammar_${q.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+
+                if (userAns === q.ans) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> <strong>Correct!</strong> ${q.exp}`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Incorrect.</strong> Answer: "${q.ans}". <br><span class="text-xs text-gray-500">${q.exp}</span>`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+        else if (secNum === 4) {
+            // Verbs Section Grading
+            total = data.verbs.length;
+            data.verbs.forEach(q => {
+                const userAns = (userAnswers.verbs[q.id] || "").toLowerCase().trim();
+                const explainBox = document.getElementById(`explain_verbs_${q.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+
+                if (userAns === q.ans.toLowerCase()) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> <strong>Correct:</strong> "${q.ans}"`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Incorrect:</strong> Correct is "${q.ans}". <span class="text-xs text-gray-500">${q.exp}</span>`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+        else if (secNum === 5) {
+            // Vocabulary matching
+            total = data.vocab.length;
+            data.vocab.forEach(q => {
+                const userAns = userAnswers.vocab[q.id];
+                const explainBox = document.getElementById(`explain_vocab_${q.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+
+                if (userAns === q.def) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Correct`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1"></i> Incorrect.`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+        else if (secNum === 6) {
+            // Dictation / Listening grading
+            total = data.listening.length;
+            data.listening.forEach(q => {
+                const userAns = (userAnswers.listening[q.id] || "").toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+                const cleanCorrect = q.text.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+                const explainBox = document.getElementById(`explain_listening_${q.id}`);
+                explainBox.classList.remove('hidden', 'text-green-700', 'text-red-700');
+
+                if (userAns === cleanCorrect) {
+                    score++;
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> <strong>Correct transcription!</strong>`;
+                    explainBox.classList.add('text-green-700', 'bg-green-50');
+                } else {
+                    explainBox.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Incorrect.</strong> Expected: <span class="font-medium text-gray-900">"${q.text}"</span>`;
+                    explainBox.classList.add('text-red-700', 'bg-red-50');
+                }
+            });
+        }
+
+        // Apply and show results box
+        const percent = Math.round((score / total) * 100);
+        feedbackEl.innerHTML = `<i class="fa-solid fa-graduation-cap mr-2"></i> Activity ${secNum} Score: ${score} / ${total} (${percent}%)`;
+        if (percent >= 70) {
+            feedbackEl.classList.add('bg-green-100', 'text-green-800');
+        } else {
+            feedbackEl.classList.add('bg-amber-100', 'text-amber-800');
+        }
+
+        // Mark section checked and lock input
+        checkedSections[secNum] = true;
+        lockSectionInputs(secNum);
+        showAlert("Answers Saved!", `You scored ${score}/${total} (${percent}%) on Activity ${secNum}.`, "success");
+    }
+
+    function lockSectionInputs(secNum) {
+        if (secNum === 1) renderReadingQuestions();
+        if (secNum === 3) renderGrammarQuestions();
+        if (secNum === 4) {
+            data.verbs.forEach(q => {
+                const el = document.getElementById(`verb_input_${q.id}`);
+                if (el) {
+                    el.disabled = true;
+                    el.value = userAnswers.verbs[q.id] || '';
+                }
+            });
+        }
+        if (secNum === 5) {
+            data.vocab.forEach(q => {
+                const el = document.getElementById(`vocab_select_${q.id}`);
+                if (el) {
+                    el.disabled = true;
+                    el.value = userAnswers.vocab[q.id] || '';
+                }
+            });
+        }
+        if (secNum === 6) {
+            data.listening.forEach(q => {
+                const el = document.getElementById(`listening_input_${q.id}`);
+                if (el) {
+                    el.disabled = true;
+                    el.value = userAnswers.listening[q.id] || '';
+                }
+            });
+        }
+        // Disable check button
+        const checkBtn = document.getElementById(`check-btn-${secNum}`);
+        if (checkBtn) checkBtn.disabled = true;
+    }
+
+
+    // --- SUBMIT EXAM & GENERATE REPORT ---
+    let pieChartInstance = null;
+    let barChartInstance = null;
 
     function submitExam() {
-        let name = document.getElementById('studentName').value.trim();
-        if (!name) {
-            alert("Please enter your name before submitting.");
-            document.getElementById('studentName').focus();
+        const sName = document.getElementById('studentName').value.trim();
+        if (!sName) {
+            showAlert("Required Info", "Please enter your Full Name at the top before submitting the exam.", "warning");
             return;
         }
 
-        // Force check all un-checked sections
+        // Verify if all sections are checked
+        const unchecked = [];
         for (let i = 1; i <= 6; i++) {
-            if (!locked[i]) checkSection(i);
+            if (!checkedSections[i]) unchecked.push(i);
         }
+
+        if (unchecked.length > 0) {
+            showAlert("Unchecked Activities", `Please click 'Check Answers' on Activity ${unchecked.join(', ')} before submitting.`, "warning");
+            return;
+        }
+
+        // Calculations
+        let finalScore = 0;
+        let maxScore = 0;
+        
+        // Cat counts
+        const actScores = {
+            reading: 0, writing: 0, grammar: 0, verbs: 0, vocab: 0, listening: 0
+        };
+        const actTotals = {
+            reading: data.reading.length,
+            writing: data.writing.length,
+            grammar: data.grammar.length,
+            verbs: data.verbs.length,
+            vocab: data.vocab.length,
+            listening: data.listening.length
+        };
+
+        // 1. Reading
+        data.reading.forEach(q => {
+            if (userAnswers.reading[q.id] === q.ans) actScores.reading++;
+        });
+        // 2. Writing
+        data.writing.forEach(item => {
+            const userAssembly = userAnswers.writing[item.id].map(obj => obj.word).join(" ");
+            const sanitize = s => s.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            if (sanitize(userAssembly) === sanitize(item.text)) actScores.writing++;
+        });
+        // 3. Grammar
+        data.grammar.forEach(q => {
+            if (userAnswers.grammar[q.id] === q.ans) actScores.grammar++;
+        });
+        // 4. Verbs
+        data.verbs.forEach(q => {
+            const userAns = (userAnswers.verbs[q.id] || "").toLowerCase().trim();
+            if (userAns === q.ans.toLowerCase()) actScores.verbs++;
+        });
+        // 5. Vocab
+        data.vocab.forEach(q => {
+            if (userAnswers.vocab[q.id] === q.def) actScores.vocab++;
+        });
+        // 6. Listening
+        data.listening.forEach(q => {
+            const userAns = (userAnswers.listening[q.id] || "").toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            const cleanCorrect = q.text.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            if (userAns === cleanCorrect) actScores.listening++;
+        });
+
+        // Sum overall values
+        Object.keys(actScores).forEach(key => {
+            finalScore += actScores[key];
+            maxScore += actTotals[key];
+        });
+
+        const overallPercentage = Math.round((finalScore / maxScore) * 100);
 
         // Hide all activities, show results
         for (let i = 1; i <= 6; i++) {
             document.getElementById(`section-${i}`).classList.add('hidden');
         }
-        document.getElementById('navigation-controls').classList.add('hidden');
         document.getElementById('section-results').classList.remove('hidden');
-        
-        renderResults();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        currentSection = 7;
+        updateUI();
+
+        // Render charts
+        renderCharts(finalScore, maxScore, actScores, actTotals);
+        renderRecommendations(actScores, actTotals);
     }
 
-    function renderResults() {
-        let totalCorrect = 0;
-        let grandTotal = 0;
-        let percentages = [];
-
-        for (let i = 1; i <= 6; i++) {
-            totalCorrect += scores[i];
-            grandTotal += sectionTotals[i];
-            percentages.push((scores[i] / sectionTotals[i]) * 100);
-        }
-
-        let overallScore = Math.round((totalCorrect / grandTotal) * 100);
-        document.getElementById('final-score-text').innerText = `${overallScore}%`;
-
-        // Render Charts
+    function renderCharts(finalScore, maxScore, scores, totals) {
         const ctxPie = document.getElementById('pieChart').getContext('2d');
-        new Chart(ctxPie, {
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+
+        // Destroy existing chart instances to re-render clean on retry/resubmits
+        if (pieChartInstance) pieChartInstance.destroy();
+        if (barChartInstance) barChartInstance.destroy();
+
+        document.getElementById('final-score-text').innerText = `${finalScore} / ${maxScore} (${Math.round((finalScore/maxScore)*100)}%)`;
+
+        // Create Pie Chart
+        pieChartInstance = new Chart(ctxPie, {
             type: 'doughnut',
             data: {
-                labels: ['Correct', 'Incorrect'],
+                labels: ['Correct Answers', 'Incorrect Answers'],
                 datasets: [{
-                    data: [totalCorrect, grandTotal - totalCorrect],
+                    data: [finalScore, maxScore - finalScore],
                     backgroundColor: ['#10B981', '#EF4444'],
-                    borderWidth: 0
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-        });
-
-        const ctxBar = document.getElementById('barChart').getContext('2d');
-        new Chart(ctxBar, {
-            type: 'bar',
-            data: {
-                labels: ['Reading', 'Writing', 'Grammar', 'Verbs', 'Vocab', 'Listening'],
-                datasets: [{
-                    label: '% Correct',
-                    data: percentages,
-                    backgroundColor: '#007BFF',
-                    borderRadius: 4
+                    hoverOffset: 4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, max: 100 } }
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
             }
         });
 
-        generateRecommendations(percentages, overallScore);
+        // Create Bar Chart
+        barChartInstance = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Reading', 'Writing', 'Grammar', 'Verbs', 'Vocab', 'Listening'],
+                datasets: [{
+                    label: 'Score %',
+                    data: [
+                        Math.round((scores.reading/totals.reading)*100),
+                        Math.round((scores.writing/totals.writing)*100),
+                        Math.round((scores.grammar/totals.grammar)*100),
+                        Math.round((scores.verbs/totals.verbs)*100),
+                        Math.round((scores.vocab/totals.vocab)*100),
+                        Math.round((scores.listening/totals.listening)*100)
+                    ],
+                    backgroundColor: '#3B82F6',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
     }
 
-    function generateRecommendations(percentages, overall) {
-        const recList = document.getElementById('recommendations-list');
-        let recs = [];
+    function renderRecommendations(scores, totals) {
+        const list = document.getElementById('recommendations-list');
+        list.innerHTML = "";
 
-        // 1. General
-        if (overall >= 90) recs.push("Outstanding overall performance! You have a solid grasp of A2/B1 concepts.");
-        else if (overall >= 70) recs.push("Good effort. Reviewing your mistakes will help you achieve mastery.");
-        else recs.push("You need more practice overall. Consider dedicating extra time to English review each day.");
+        const recs = [];
 
-        // 2. Reading (Activity 1)
-        if (percentages[0] < 75) recs.push("Reading: Practice reading short A2-level articles online and try summarizing the main idea to improve comprehension.");
-        else recs.push("Reading: Great reading comprehension! Challenge yourself with slightly longer or B1-level texts.");
+        // Dynamic, responsive rule checking
+        if (scores.reading / totals.reading < 0.75) {
+            recs.push(`<strong>Reading Comprehension:</strong> You had trouble identifying specific details or inferences. Try focusing on scanning the text for key nouns or matching keywords before picking your answers.`);
+        } else {
+            recs.push(`<strong>Reading Comprehension Master:</strong> Outstanding reading skills! You showed great grasp of main ideas and context-rich inferences.`);
+        }
 
-        // 3. Writing (Activity 2)
-        if (percentages[1] < 75) recs.push("Writing: Focus on sentence structure. Remember the order: Subject + Verb + Object, and practice using conjunctions (and, but, because).");
-        else recs.push("Writing: Excellent grasp of syntax and sentence construction.");
+        if (scores.writing / totals.writing < 0.75) {
+            recs.push(`<strong>Sentence Construction:</strong> Building complex sentences or compound configurations can be tricky. Pay extra attention to subordinating conjunctions like <em>because</em>, <em>although</em>, and <em>if</em>.`);
+        }
 
-        // 4. Grammar (Activity 3)
-        if (percentages[2] < 75) recs.push("Grammar: Pay close attention to time expressions (yesterday, tomorrow, usually) to help you choose the correct tense.");
-        else recs.push("Grammar: Strong understanding of verb tenses and their appropriate contexts.");
+        if (scores.grammar / totals.grammar < 0.75) {
+            recs.push(`<strong>Verb Tenses:</strong> Practice linking adverbial time cues (like <em>yesterday</em>, <em>tomorrow</em>, and <em>right now</em>) to their correct tenses.`);
+        }
 
-        // 5. Verbs (Activity 4)
-        if (percentages[3] < 75) recs.push("Verbs: Memorize common irregular verbs in the past tense. Create flashcards for words like 'go/went' and 'see/saw'.");
-        else recs.push("Verbs: You handled the past tense conversions very well.");
+        if (scores.verbs / totals.verbs < 0.75) {
+            recs.push(`<strong>Irregular Past Participles:</strong> You slipped on irregular verbs. Focus on memorizing changes like <em>sink &rarr; sank</em>, <em>catch &rarr; caught</em>, and <em>build &rarr; built</em>.`);
+        }
 
-        // 6. Vocabulary (Activity 5)
-        if (percentages[4] < 75) recs.push("Vocabulary: Try using new Tier 2 academic words in your daily writing to remember their definitions and contexts better.");
-        else recs.push("Vocabulary: Excellent vocabulary knowledge. Keep reading to discover more advanced words.");
+        if (scores.vocab / totals.vocab < 0.75) {
+            recs.push(`<strong>Academic Vocabulary:</strong> Match definitions systematically. Try learning context roots of words like <em>Identify</em>, <em>Analyze</em>, and <em>Assess</em> to deduce their exact meanings.`);
+        }
 
-        // 7. Listening (Activity 6)
-        if (percentages[5] < 75) recs.push("Listening: Practice dictation exercises online. Listen to short audio clips and try writing them down exactly as spoken.");
-        else recs.push("Listening: Great ear for detail! Your listening comprehension is sharp.");
+        if (scores.listening / totals.listening < 0.75) {
+            recs.push(`<strong>Aural Transcription:</strong> Improve phoneme tracking. Continue listening to simple dictation audio clips and carefully examine letters that represent silent components.`);
+        }
 
-        // 8. Forward Looking
-        recs.push("Next Steps: Print or save your PDF report and review the specific explanations for any questions you got wrong.");
+        if (recs.length === 1) { // Only high scorer praise
+            recs.push(`<strong>Perfect Achievement:</strong> Wonderful performance on your Supplementary exam! You have displayed phenomenal mastery across all tested skill sets.`);
+        }
 
-        // Ensure exactly 8
-        recList.innerHTML = recs.slice(0, 8).map(r => `<li>${r}</li>`).join('');
+        list.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
     }
 
+    // Return to verify answers
     function reviewActivities() {
         document.getElementById('section-results').classList.add('hidden');
-        document.getElementById('navigation-controls').classList.remove('hidden');
-        
-        // Show first activity
         currentSection = 1;
-        for (let i = 1; i <= 6; i++) {
-            if (i === 1) document.getElementById(`section-${i}`).classList.remove('hidden');
-            else document.getElementById(`section-${i}`).classList.add('hidden');
-        }
-        updateNavigation();
+        document.getElementById(`section-${currentSection}`).classList.remove('hidden');
+        updateUI();
     }
 
+    // PDF generation trigger
     function generatePDF() {
-        const mainContent = document.getElementById('main-content');
-        const sectionResults = document.getElementById('section-results');
-
-        // Temporarily change layout to show results at the top
-        mainContent.style.display = 'flex';
-        mainContent.style.flexDirection = 'column';
-        sectionResults.style.order = '-1';
-
-        // Show all sections for PDF layout
-        for (let i = 1; i <= 6; i++) {
-            document.getElementById(`section-${i}`).classList.remove('hidden');
-            document.getElementById(`section-${i}`).classList.add('print-break');
-        }
-        
         const element = document.getElementById('app-container');
-        const name = document.getElementById('studentName').value || 'Student';
-        const dateObj = document.getElementById('examDate').valueAsDate;
-        const dateStr = dateObj ? dateObj.toISOString().split('T')[0] : 'Date';
-
+        const sName = document.getElementById('studentName').value || 'Student';
         const opt = {
-            margin:       0.5,
-            filename:     `Exam_C_${name}_${dateStr}.pdf`,
+            margin:       0.2,
+            filename:     `${sName.replace(/\s+/g, '_')}_English_Supplementary_Report.pdf`,
             image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true },
+            html2canvas:  { scale: 2 },
             jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
         };
 
-        // Temporarily change styling to fit PDF better
-        element.style.width = '100%';
-        element.style.maxWidth = '100%';
-
-        html2pdf().set(opt).from(element).save().then(() => {
-            // Restore view
-            element.style.width = '';
-            element.style.maxWidth = '';
-            
-            // Restore normal layout order
-            mainContent.style.display = '';
-            mainContent.style.flexDirection = '';
-            sectionResults.style.order = '';
-
-            for (let i = 1; i <= 6; i++) {
-                document.getElementById(`section-${i}`).classList.add('hidden');
-                document.getElementById(`section-${i}`).classList.remove('print-break');
-            }
-            // Keep results visible
-        });
+        // Run download
+        html2pdf().from(element).set(opt).save();
     }
-
 </script>
 </body>
 </html>
